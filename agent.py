@@ -303,11 +303,21 @@ def telegram(text):
     tok, chat = (os.environ.get("TELEGRAM_TOKEN") or "").strip(), CHAT["id"]
     if not tok or not chat:
         print("---- (kein Telegram konfiguriert) ----\n" + text)
-        return
-    r = requests.post(f"https://api.telegram.org/bot{tok}/sendMessage", timeout=30,
-                      json={"chat_id": chat, "text": text, "parse_mode": "HTML", "disable_web_page_preview": True})
-    if not r.ok:
-        print("Telegram-Fehler:", r.status_code, r.text[:300])
+        return True
+    for versuch in range(4):  # kurze Netzwerkfehler abfangen statt den Lauf abzubrechen
+        try:
+            r = requests.post(f"https://api.telegram.org/bot{tok}/sendMessage", timeout=30,
+                              json={"chat_id": chat, "text": text, "parse_mode": "HTML", "disable_web_page_preview": True})
+        except requests.RequestException as ex:
+            print(f"Telegram-Verbindungsfehler (Versuch {versuch + 1}/4): {ex}")
+        else:
+            if r.ok:
+                return True
+            print("Telegram-Fehler:", r.status_code, r.text[:300])
+            if r.status_code != 429 and r.status_code < 500:
+                return False  # z.B. ungültiges HTML: Wiederholen bringt nichts
+        time.sleep(2 ** versuch * 3)
+    return False
 
 
 def melde(i: Inserat):
@@ -321,8 +331,7 @@ def melde(i: Inserat):
     if i.hinweise:
         lines.append("ℹ️ " + e("; ".join(i.hinweise)))
     lines.append(f'👉 <a href="{e(i.url)}">Zum Inserat</a>')
-    telegram("\n".join(lines))
-    telegram(f"<pre>{e(anfrage(i))}</pre>")
+    return telegram("\n".join(lines)) and telegram(f"<pre>{e(anfrage(i))}</pre>")
 
 
 # ---------- Ablauf ----------
@@ -383,7 +392,9 @@ def main():
                     i.hinweise.append("WG-Größe prüfen")
                 if not any(k in text for k in C.WG_STIL_KEYWORDS):
                     continue
-            melde(i)
+            if not melde(i):
+                seen.discard(i.id)  # nicht gesendet: im nächsten Lauf erneut versuchen
+                continue
             treffer += 1
 
     print(f"Fertig: {treffer} Treffer gefunden")
