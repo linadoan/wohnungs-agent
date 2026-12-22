@@ -81,17 +81,19 @@ def profil_zeitraum(i: Inserat, p):
     elif i.von < p["einzug_fruehestens"]:
         h.append(f"frei schon ab {i.von:%d.%m.} – Einzug zum {p['einzug_fruehestens']:%d.%m.} anfragen")
     if i.bis is None:
-        if any("Enddatum" in x for x in i.hinweise):
+        if any("Enddatum im Text" in x for x in i.hinweise):
             return True, h            # befristet, Ende unbekannt -> prüfen
         if not p["unbefristet_ok"]:
             return False, h
-        h.append("unbefristet (2. Wahl) oder Enddatum prüfen")
+        h.append("2. Wahl, oder Enddatum prüfen")
         return True, h
     lo, hi = (i.bis.replace(day=1), monatsende(i.bis)) if i.bis_nur_monat else (i.bis, i.bis)
-    if hi < p["auszug_fruehestens"]:
+    if hi < p.get("auszug_fruehestens_knapp", p["auszug_fruehestens"]):
         return False, h
-    if p["auszug_spaetestens"] and lo > p["auszug_spaetestens"]:
+    if p["auszug_spaetestens"] and lo > p.get("auszug_spaetestens_knapp", p["auszug_spaetestens"]):
         return False, h
+    if hi < p["auszug_fruehestens"] or (p["auszug_spaetestens"] and lo > p["auszug_spaetestens"]):
+        h.append(f"Enddatum anfragen (gesucht bis {p['auszug_fruehestens']:%d.%m.})")
     if i.bis_nur_monat:
         h.append("Auszug nur als Monat angegeben")
     return True, h
@@ -119,6 +121,34 @@ def profile_fuer(i: Inserat, text=None, nur=None):
     return out
 
 
+def ende_aus_text(text, von):
+    """Spätestes im Text genanntes Enddatum ("bis 31.3.27", "bis Ende Februar", "01.12 - 15.01") oder None."""
+    if not von:
+        return None
+    t, funde = text.lower(), []
+
+    def merke(tag, monat, jahr):
+        if not 1 <= monat <= 12:
+            return
+        if jahr is None:
+            jahr = von.year + (monat < von.month)
+        elif jahr < 100:
+            jahr += 2000
+        letzter = monatsende(date(jahr, monat, 1))
+        ende = letzter if tag is None else date(jahr, monat, max(1, min(tag, letzter.day)))
+        if 0 < (ende - von).days < 1100:
+            funde.append(ende)
+
+    bis = r"(?:\bbis\s+(?:zum\s+|max(?:imal|\.)?\s+)*|\d\.?\s*[-–]\s*)"
+    for m in re.finditer(bis + r"(\d{1,2})\.\s?(\d{1,2})(?:\.\s?(20\d\d|\d\d)?)?(?!\d|\s*(?:€|uhr|qm|m²))", t):
+        merke(int(m[1]), int(m[2]), int(m[3]) if m[3] else None)
+    monate = "|".join(MONATE)
+    for m in re.finditer(r"(?:\bbis|[-–])\s*(?:zum\s+|einschließlich\s+)?(?:(\d{1,2})\.\s*|ende\s+|mitte\s+|anfang\s+)?("
+                         + monate + r")\b(?:\s+(20\d\d))?", t):
+        merke(int(m[1]) if m[1] else None, MONATE[m[2]], int(m[3]) if m[3] else None)
+    return max(funde, default=None)
+
+
 def vorname(kontakt):
     k = (kontakt or "").strip()
     if not k or re.search(r"gmbh|ug\b|ag\b|immobil|team|the |verwaltung|wohnen|living|apartment", k, re.I):
@@ -130,39 +160,47 @@ def vorname(kontakt):
 # ---------- WG-Gesucht ----------
 WGG_LISTEN = {
     "1-Zimmer-Wohnung": "https://www.wg-gesucht.de/1-zimmer-wohnungen-in-Muenchen.90.1.1.0.html"
-                        "?offer_filter=1&city_id=90&noDeact=1&categories%5B%5D=1&rMax={max}&fur=1&sort_column=0&sort_order=0",
+                        "?offer_filter=1&city_id=90&noDeact=1&categories%5B0%5D=1&rMax={max}&fur=1&sort_column=0&sort_order=0",
     "WG-Zimmer": "https://www.wg-gesucht.de/wg-zimmer-in-Muenchen.90.0.1.0.html"
-                 "?offer_filter=1&city_id=90&noDeact=1&categories%5B%5D=0&rMax={max}&fur=1&sort_column=0&sort_order=0",
+                 "?offer_filter=1&city_id=90&noDeact=1&categories%5B0%5D=0&rMax={max}&fur=1&sort_column=0&sort_order=0",
 }
 
 
-def wgg_liste():
+def wgg_seite(art, seite=0):
+    """Inserate einer Ergebnisseite (ab 0). Leere Liste = hinter der letzten Seite."""
     out = []
-    for art, url in WGG_LISTEN.items():
-        soup = BeautifulSoup(get(url.format(max=C.MAX_WARMMIETE)), "html.parser")
-        for c in soup.select(".offer_list_item[data-id]"):
-            t = txt(c)
-            href = c.get("href") or (c.select_one("a[href*='.html']") or {}).get("href", "")
-            i = Inserat("WG-Gesucht", "wgg-" + c["data-id"], "https://www.wg-gesucht.de" + href if href.startswith("/") else href, art=art)
-            i.titel = txt(c.select_one(".card-offer-title-text")) or c.get("aria-label", "")
-            if m := re.search(r"(\d[\d.]*)\s*€\s*/\s*Monat", t):
-                i.preis = int(m.group(1).replace(".", ""))
-            if m := re.search(r"([\d,]+)\s*m²", t):
-                i.groesse = m.group(1) + " m²"
-            if m := re.search(r"(\d+)er WG", t):
-                i.wg_personen = int(m.group(1))
-            if m := re.search(r"\bmap\s+(.+?)\s+location_on\s+(.+?)\s+calendar_today", t):
-                i.ort = m.group(1).replace("München ", "") + " · " + m.group(2)
-            if m := re.search(r"calendar_today\s+(\d\d\.\d\d\.\d{4})(?:\s*-\s*(\d\d\.\d\d\.\d{4}))?", t):
-                i.von = d(m.group(1))
-                i.bis = d(m.group(2)) if m.group(2) else None
-            i.kontakt = txt(c.select_one(".user-name"))
-            if re.search(r"Freier Platz\s+man\b", t):  # WG sucht nur Männer
-                continue
-            out.append(i)
-        if not soup.select(".offer_list_item[data-id]"):
-            raise RuntimeError(f"0 Inserate für {art} – evtl. blockiert/Captcha")
+    url = WGG_LISTEN[art].format(max=C.MAX_WARMMIETE)
+    if seite:
+        # mit offer_filter liefert WG-Gesucht immer wieder Seite 1
+        url = url.replace(".0.html?offer_filter=1&", f".{seite}.html?")
+    soup = BeautifulSoup(get(url), "html.parser")
+    for c in soup.select(".offer_list_item[data-id]"):
+        t = txt(c)
+        href = c.get("href") or (c.select_one("a[href*='.html']") or {}).get("href", "")
+        i = Inserat("WG-Gesucht", "wgg-" + c["data-id"], "https://www.wg-gesucht.de" + href if href.startswith("/") else href, art=art)
+        i.titel = txt(c.select_one(".card-offer-title-text")) or c.get("aria-label", "")
+        if m := re.search(r"(\d[\d.]*)\s*€\s*/\s*Monat", t):
+            i.preis = int(m.group(1).replace(".", ""))
+        if m := re.search(r"([\d,]+)\s*m²", t):
+            i.groesse = m.group(1) + " m²"
+        if m := re.search(r"(\d+)er WG", t):
+            i.wg_personen = int(m.group(1))
+        if m := re.search(r"\bmap\s+(.+?)\s+location_on\s+(.+?)\s+calendar_today", t):
+            i.ort = m.group(1).replace("München ", "") + " · " + m.group(2)
+        if m := re.search(r"calendar_today\s+(\d\d\.\d\d\.\d{4})(?:\s*-\s*(\d\d\.\d\d\.\d{4}))?", t):
+            i.von = d(m.group(1))
+            i.bis = d(m.group(2)) if m.group(2) else None
+        i.kontakt = txt(c.select_one(".user-name"))
+        if re.search(r"Freier Platz\s+man\b", t):  # WG sucht nur Männer
+            continue
+        out.append(i)
+    if not soup.select(".offer_list_item[data-id]") and (seite == 0 or "München" not in txt(soup.h1)):
+        raise RuntimeError(f"0 Inserate für {art} – evtl. blockiert/Captcha")
     return out
+
+
+def wgg_liste():
+    return [i for art in WGG_LISTEN for i in wgg_seite(art)]
 
 
 def wgg_detail(i: Inserat):
@@ -175,12 +213,18 @@ def wgg_detail(i: Inserat):
 
 
 # ---------- Kleinanzeigen ----------
-KA_LISTE = "https://www.kleinanzeigen.de/s-auf-zeit-wg/muenchen/anzeige:angebote/preis::{max}/c199l6411"
+KA_LISTE = "https://www.kleinanzeigen.de/s-auf-zeit-wg/muenchen/anzeige:angebote/preis::{max}/{seite}c199l6411"
 
 
-def ka_liste():
-    soup = BeautifulSoup(get(KA_LISTE.format(max=C.MAX_WARMMIETE)), "html.parser")
+def ka_liste(seite=1):
+    """Inserate einer Ergebnisseite (ab 1). Leere Liste = hinter der letzten Seite."""
+    soup = BeautifulSoup(get(KA_LISTE.format(max=C.MAX_WARMMIETE, seite=f"seite:{seite}/" if seite > 1 else "")), "html.parser")
     out = []
+    kopf = re.search(r"([\d.]+)\s*-\s*[\d.]+\s+von\s+([\d.]+)", txt(soup.h1))
+    if seite > 1 and not kopf:
+        raise RuntimeError(f"Seite {seite} ohne Trefferzahl – evtl. blockiert")
+    if kopf and int(kopf[1].replace(".", "")) > int(kopf[2].replace(".", "")):
+        return out
     for a in soup.select("article[data-adid]"):
         t = txt(a)
         href = a.get("data-href") or (a.select_one("a[href*='/s-anzeige/']") or {}).get("href", "")
@@ -249,7 +293,9 @@ def ka_detail(i: Inserat):
     i.bis = ka_monat(bis) if bis else None
     i.bis_nur_monat = bool(i.bis and not re.search(r"\d{1,2}\.\d{1,2}\.", bis or ""))
     if i.bis is None and "befristet" in mietart and "unbefristet" not in mietart:
-        i.hinweise.append("befristet – Enddatum im Text prüfen")
+        if "verlänger" not in desc.lower():
+            i.bis = ende_aus_text(i.titel + " . " + desc, i.von)
+        i.hinweise.append("Ende aus dem Text gelesen, bitte prüfen" if i.bis else "befristet – Enddatum im Text prüfen")
     if m := re.search(r"(\d+)\s*er[\s-]?wg", desc.lower() + " " + i.titel.lower()):
         i.wg_personen = int(m.group(1))
     if "warmmiete" not in details and not re.search(r"warm|inkl|gesamtmiete|all.?in", desc.lower()):
@@ -340,17 +386,28 @@ def telegram(text):
     tok, chat = (os.environ.get("TELEGRAM_TOKEN") or "").strip(), CHAT["id"]
     if not tok or not chat:
         print("---- (kein Telegram konfiguriert) ----\n" + text)
-        return
-    r = requests.post(f"https://api.telegram.org/bot{tok}/sendMessage", timeout=30,
-                      json={"chat_id": chat, "text": text, "parse_mode": "HTML", "disable_web_page_preview": True})
-    if not r.ok:
-        print("Telegram-Fehler:", r.status_code, r.text[:300])
+        return True
+    for versuch in range(4):  # kurze Netzwerkfehler abfangen statt den Lauf abzubrechen
+        try:
+            r = requests.post(f"https://api.telegram.org/bot{tok}/sendMessage", timeout=30,
+                              json={"chat_id": chat, "text": text, "parse_mode": "HTML", "disable_web_page_preview": True})
+        except requests.RequestException as ex:
+            print(f"Telegram-Verbindungsfehler (Versuch {versuch + 1}/4): {type(ex).__name__}")
+        else:
+            if r.ok:
+                return True
+            print("Telegram-Fehler:", r.status_code, r.text[:300])
+            if r.status_code != 429 and r.status_code < 500:
+                return False  # z.B. ungültiges HTML: Wiederholen bringt nichts
+        time.sleep(2 ** versuch * 3)
+    return False
 
 
 def melde(i: Inserat, treffer):
     e = html.escape
     zr = f"{i.von:%d.%m.%Y}" if i.von else "?"
-    zr += f" – {i.bis:%d.%m.%Y}" if i.bis else " – unbefristet/?"
+    befristet = any("Enddatum im Text" in x for x in i.hinweise)
+    zr += f" – {i.bis:%d.%m.%Y}" if i.bis else " – ?" if befristet else " – unbefristet"
     if i.bis_nur_monat and i.bis:
         zr = zr.rsplit("– ", 1)[0] + f"– {i.bis:%m/%Y}"
     art = i.art + (f" ({i.wg_personen}er WG)" if i.wg_personen else "")
@@ -362,24 +419,154 @@ def melde(i: Inserat, treffer):
     if hinweise:
         lines.append("ℹ️ " + e("; ".join(hinweise)))
     lines.append(f'👉 <a href="{e(i.url)}">Zum Inserat</a>')
-    telegram("\n".join(lines))
+    if not telegram("\n".join(lines)):
+        return False
     if any(p["anfrage"] for p, _ in treffer):
         telegram(f"<pre>{e(anfrage(i))}</pre>")
+    return True
+
+
+# ---------- Wiederholungen ----------
+def merkmale(i: Inserat):
+    """Schlüssel, an denen dasselbe Zimmer in einem zweiten Inserat erkannt wird."""
+    norm = lambda s: re.sub(r"[^a-z0-9äöü]", "", s.lower().replace("ß", "ss"))
+    out = []
+    titel = norm(i.titel)
+    if len(titel) >= 15 and i.preis:
+        out.append(f"t:{titel[:80]}:{i.preis}")
+    if " · " in i.ort and i.groesse:
+        strasse = re.sub(r"\s*\d+\s*[a-z]?$", "", i.ort.split(" · ", 1)[1].strip().lower())
+        strasse = re.sub(r"str(\.|asse|aße)?$", "str", norm(strasse).replace("strasse", "str"))
+        if len(strasse) >= 5:
+            out.append(f"s:{strasse}:{norm(i.groesse)}:{i.wg_personen or 1}")
+    return out
 
 
 # ---------- Ablauf ----------
+class Budget:
+    def __init__(self):
+        self.start = time.monotonic()
+
+    def zeit_ok(self):
+        return time.monotonic() - self.start < C.MAX_LAUFZEIT_SEKUNDEN
+
+
+def lade_state():
+    state = json.loads(STATE_FILE.read_text(encoding="utf-8")) if STATE_FILE.exists() else {}
+    state.setdefault("errors", {})
+    state.pop("nachpruefen", None)
+    if "gemeldet" not in state:            # Umstellung vom alten Format
+        state["gemeldet"] = {k: list(v) for v, ids in C.BEREITS_GEMELDET.items() for k in ids.split()}
+    state.setdefault("zimmer", {})
+    if state.get("rueckschau", {}).get("nr") != C.RUECKSCHAU:
+        # alles neu prüfen, auch früher Gesehenes; "gemeldet" verhindert doppelte Nachrichten
+        state["rueckschau"] = {"nr": C.RUECKSCHAU, "offen": {n: 1 for n in QUELLEN}, "treffer": 0, "fehler": 0}
+        state["seen"] = []
+    return state
+
+
+# name -> (Seite laden, Detailseite, Nummer der ersten Seite)
+QUELLEN = {
+    "WG-Gesucht 1-Zimmer": (lambda s: wgg_seite("1-Zimmer-Wohnung", s), wgg_detail, 0),
+    "Kleinanzeigen": (ka_liste, ka_detail, 1),
+    "WG-Gesucht WG-Zimmer": (lambda s: wgg_seite("WG-Zimmer", s), wgg_detail, 0),
+}
+
+
+def pruefe(items, detail, state, seen, budget, details_left):
+    """Prüft Inserate und meldet Treffer. Rückgabe: (Treffer, übrige Detailseiten, alles geschafft?)"""
+    treffer = 0
+    for i in items:
+        if i.id in seen:
+            continue
+        schon = state["gemeldet"].get(i.id, [])
+        offen = [p for p in C.PROFILE if p["key"] not in schon]
+        # Vorfilter ohne Detailseite
+        plz = i.ort[:5] if i.ort[:5].isdigit() else None
+        if (not offen or (i.ort and not ort_ok(i.ort, plz)) or (i.preis and i.preis < C.MIN_MIETE)
+                or not profile_fuer(i, nur=offen)):
+            seen.add(i.id)
+            continue
+        if details_left <= 0 or not budget.zeit_ok():
+            return treffer, details_left, False  # nächster Lauf macht hier weiter
+        details_left -= 1
+        try:
+            text = detail(i)
+        except Exception as ex:  # noqa: BLE001
+            print("Detailfehler", i.url, ex)
+            continue
+        seen.add(i.id)
+        if text is None or any(k in text for k in C.AUSSCHLUSS_KEYWORDS):
+            continue
+        passend = profile_fuer(i, text, nur=offen)
+        if not passend:
+            continue
+        keys = [p["key"] for p, _ in passend]
+        # dasselbe Zimmer unter anderer Nummer: gleicher Titel + Preis -> überspringen, gleiche Straße + Größe -> Hinweis
+        doppelt = False
+        for m in merkmale(i):
+            alt = state["zimmer"].get(m)
+            if not alt or alt["id"] == i.id:
+                continue
+            if m.startswith("t:") and set(keys) <= set(alt["keys"]):
+                doppelt = True
+            else:
+                i.hinweise.append(f"evtl. dasselbe Zimmer wie „{alt['titel']}“")
+        if doppelt:
+            print("Doppelt, übersprungen:", i.url)
+            continue
+        if not melde(i, passend):
+            seen.discard(i.id)  # nicht gesendet: später erneut versuchen
+            continue
+        state["gemeldet"][i.id] = sorted(set(schon) | set(keys))
+        for m in merkmale(i):
+            state["zimmer"].setdefault(m, {"id": i.id, "titel": i.titel[:50], "keys": keys})
+        treffer += 1
+    return treffer, details_left, True
+
+
+def rueckschau(state, seen, budget, details_left):
+    """Blättert durch alle weiteren Ergebnisseiten; merkt sich, wo der nächste Lauf weitermacht."""
+    r = state["rueckschau"]
+    if not r["offen"]:
+        return
+    for name in list(r["offen"]):
+        laden, detail, erste = QUELLEN[name]
+        while budget.zeit_ok():
+            n = r["offen"][name]
+            try:
+                items = laden(erste + n)
+            except Exception as ex:  # noqa: BLE001
+                r["fehler"] += 1
+                print(f"Rückschau {name} Seite {n + 1}: Fehler {ex}")
+                if r["fehler"] >= 5:       # Seite dauerhaft kaputt: überspringen
+                    r["fehler"] = 0
+                    r["offen"][name] = n + 1
+                break
+            r["fehler"] = 0
+            if not items or n >= 100:
+                del r["offen"][name]
+                print(f"Rückschau {name}: fertig nach {n} Seiten")
+                break
+            t, details_left, fertig = pruefe(items, detail, state, seen, budget, details_left)
+            r["treffer"] += t
+            if not fertig:
+                print(f"Rückschau pausiert bei {name}, Seite {n + 1}")
+                return
+            r["offen"][name] = n + 1
+    if not r["offen"]:
+        telegram(f"✅ Rückschau fertig: alle älteren Inserate geprüft, {r['treffer']} Treffer gemeldet.")
+
+
 def main():
-    state = json.loads(STATE_FILE.read_text()) if STATE_FILE.exists() else {"seen": [], "errors": {}}
+    state = lade_state()
     seen = set(state["seen"])
-    # Einmalig: bereits gesehene Inserate nachträglich nur gegen neue Profile prüfen
-    if "nachpruefen" not in state:
-        state["nachpruefen"] = list(seen)
-    nachpruefen = set(state["nachpruefen"])
-    neue_profile = [p for p in C.PROFILE if p["label"].startswith("🔵")]
     chat_id(state)
     if os.environ.get("TELEGRAM_TOKEN") and not CHAT["id"]:
         return  # erst suchen, wenn Telegram verbunden ist
-    details_left = C.MAX_DETAILSEITEN_PRO_LAUF
+    budget = Budget()
+    rueck = bool(state["rueckschau"]["offen"])
+    details_left = C.RUECKSCHAU_DETAILS_PRO_LAUF if rueck else C.MAX_DETAILSEITEN_PRO_LAUF
     treffer = 0
 
     for name, liste, detail in [("WG-Gesucht", wgg_liste, wgg_detail), ("Kleinanzeigen", ka_liste, ka_detail)]:
@@ -391,49 +578,20 @@ def main():
             n = state["errors"].get(name, 0) + 1
             state["errors"][name] = n
             print(f"{name}: Fehler {ex}")
-            if n == 6:  # ~1 Stunde lang kaputt
-                telegram(f"⚠️ Wohnungs-Agent: {name} liefert seit ca. 1 Stunde Fehler ({html.escape(str(ex)[:150])}).")
+            if n == 6:
+                telegram(f"⚠️ Wohnungs-Agent: {name} liefert seit {n} Läufen Fehler ({html.escape(str(ex)[:150])}).")
             continue
+        t, details_left, _ = pruefe(items, detail, state, seen, budget, details_left)
+        treffer += t
 
-        for i in items:
-            nur = None
-            if i.id in nachpruefen:
-                nur = neue_profile
-            elif i.id in seen:
-                continue
-            # Vorfilter ohne Detailseite
-            plz = i.ort[:5] if i.ort[:5].isdigit() else None
-            if i.ort and not ort_ok(i.ort, plz):
-                seen.add(i.id); nachpruefen.discard(i.id); continue
-            if not profile_fuer(i, nur=nur):
-                seen.add(i.id); nachpruefen.discard(i.id); continue
-            if details_left <= 0:
-                break  # nächster Lauf macht weiter (nicht als gesehen markiert)
-            details_left -= 1
-            try:
-                text = detail(i)
-            except Exception as ex:  # noqa: BLE001
-                print("Detailfehler", i.url, ex)
-                continue
-            seen.add(i.id)
-            nachpruefen.discard(i.id)
-            if text is None:
-                continue
-            if any(k in text for k in C.AUSSCHLUSS_KEYWORDS):
-                continue
-            passend = profile_fuer(i, text, nur=nur)
-            if not passend:
-                continue
-            melde(i, passend)
-            treffer += 1
-
-    print(f"Fertig: {treffer} Treffer gefunden")
+    vorher = state["rueckschau"]["treffer"]
+    rueckschau(state, seen, budget, details_left)
+    print(f"Fertig: {treffer} neue Treffer, {state['rueckschau']['treffer'] - vorher} aus der Rückschau")
     if not os.environ.get("TELEGRAM_TOKEN"):
         print("Testmodus (kein Telegram): gesehene Inserate werden nicht gespeichert.")
         return
-    state["seen"] = list(seen)
-    state["nachpruefen"] = [x for x in nachpruefen if x in {i for i in seen}]
-    STATE_FILE.write_text(json.dumps(state, indent=0))
+    state["seen"] = sorted(seen)
+    STATE_FILE.write_text(json.dumps(state, indent=0, ensure_ascii=False), encoding="utf-8")
 
 
 if __name__ == "__main__":
