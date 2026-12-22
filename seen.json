@@ -1,6 +1,7 @@
 {
 "seen": [
 "ka-3356878351",
+"ka-3362515194",
 "ka-3362516390",
 "ka-3362525337",
 "ka-3362535689",
@@ -9,47 +10,86 @@
 "ka-3415012840",
 "ka-3415013710",
 "ka-3501441904",
+"ka-3524467269",
 "ka-3533089777",
 "ka-3542937796",
+"ka-3547009312",
 "ka-3553568116",
+"ka-3561552844",
 "ka-3564804351",
 "ka-3569665780",
 "ka-3570633640",
+"ka-3574498024",
+"ka-3577547492",
+"ka-3577629194",
+"ka-3577629202",
+"ka-3577637012",
+"ka-3577637388",
+"ka-3577658192",
 "ka-3577658193",
 "ka-3577658196",
+"ka-3577658201",
+"ka-3577658424",
 "ka-3577658431",
 "ka-3577659090",
 "ka-3577659494",
 "ka-3577659677",
 "ka-3577659681",
+"ka-3577659904",
+"ka-3577660077",
 "ka-3577660261",
 "ka-3577660458",
+"ka-3577660646",
+"ka-3577660844",
 "ka-3577660850",
 "ka-3577661028",
+"ka-3577661035",
 "ka-3577661201",
 "ka-3577661359",
+"ka-3577661361",
+"ka-3577661364",
 "ka-3577661365",
 "ka-3577662085",
 "ka-3577662093",
 "ka-3577668840",
 "ka-3577668841",
+"ka-3577669071",
 "ka-3577669168",
+"ka-3577669293",
+"ka-3577669294",
 "ka-3577669295",
+"ka-3577671123",
+"ka-3577672244",
 "ka-3577672247",
 "ka-3577672316",
+"ka-3577672686",
+"ka-3577673025",
 "ka-3577673026",
 "ka-3577673093",
+"ka-3577673336",
 "ka-3577675436",
+"ka-3577675439",
+"ka-3577675441",
 "ka-3577675697",
+"ka-3577676169",
 "ka-3577676172",
 "ka-3577676751",
+"ka-3577678247",
+"ka-3577678288",
+"ka-3577678312",
+"ka-3577678313",
+"ka-3577678315",
 "ka-3577678319",
 "ka-3577678321",
 "ka-3578723335",
 "ka-3579291768",
+"ka-3580126603",
 "ka-3581827477",
 "ka-3586278592",
+"ka-3588122572",
+"ka-3589857404",
 "ka-3589943751",
+"ka-3590093771",
 "ka-3592883589",
 "ka-3592943271",
 "ka-3593678647",
@@ -58,8 +98,57 @@
 "ka-3597566526",
 "ka-3598867391",
 "ka-3599869014",
+"ka-3601156589",
+"ka-3601268448",
+"ka-3601272432",
 "ka-3601418232",
+"ka-3601488283",
+"ka-3601512639",
+"ka-3601512828",
+"ka-3601520210",
+"ka-3601520227",
+"ka-3601557161",
+"ka-3601557162",
+"ka-3601578771",
+"ka-3601578772",
+"ka-3601578783",
+"ka-3601614949",
+"ka-3601660732",
+"ka-3601676975",
+"ka-3601685472",
+"ka-3601686512",
+"ka-3601751469",
+"ka-3601757076",
+"ka-3601788900",
+"ka-3601841238",
+"ka-3601841252",
+"ka-3601909858",
+"ka-3601911473",
+"ka-3602022341",
+"ka-3602198062",
+"ka-3602226101",
+"ka-3602298653",
+"ka-3602301510",
+"ka-3602390767",
+"ka-3602466350",
+"ka-3602506544",
+"ka-3602562113",
 "ka-3602600064",
+"ka-3602796385",
+"ka-3603182389",
+"ka-3603331183",
+"ka-3603348000",
+"ka-3603701195",
+"ka-3603703686",
+"ka-3603762052",
+"ka-3603794868",
+"ka-3603841349",
+"ka-3603983233",
+"ka-3604249611",
+"ka-3604503739",
+"ka-3604654596",
+"ka-3604823319",
+"ka-3604876966",
 "ka-3605074233",
 "ka-3605471332",
 "ka-3605690715",
@@ -86,6 +175,7 @@
 "wgg-13009991",
 "wgg-13109249",
 "wgg-13526270",
+"wgg-13540709",
 "wgg-13593302",
 "wgg-13602331",
 "wgg-13646491",
@@ -98,6 +188,9 @@
 "wgg-14290777",
 "wgg-14309366",
 "wgg-14312178",
+"wgg-14319843",
+"wgg-14320549",
+"wgg-14320565",
 "wgg-14320582",
 "wgg-14320629",
 "wgg-14322696",
@@ -115,7 +208,9 @@
 "wgg-14380702",
 "wgg-14384351",
 "wgg-14385313",
+"wgg-14388510",
 "wgg-14389632",
+"wgg-14392965",
 "wgg-14397674",
 "wgg-14406365",
 "wgg-14412572",
@@ -132,6 +227,7 @@
 "wgg-14438694",
 "wgg-14439285",
 "wgg-14443317",
+"wgg-14445015",
 "wgg-14445578",
 "wgg-14445579",
 "wgg-14448419",
@@ -164,6 +260,7 @@
 "wgg-3642355",
 "wgg-6309691",
 "wgg-6855095",
+"wgg-7177251",
 "wgg-7898618",
 "wgg-9522813"
 ],
@@ -598,7 +695,8 @@
 "A"
 ],
 "ka-3588122572": [
-"A"
+"A",
+"B"
 ],
 "ka-3415012840": [
 "A"
@@ -846,6 +944,69 @@
 ],
 "ka-3577661365": [
 "A"
+],
+"ka-3577661364": [
+"A"
+],
+"ka-3577658192": [
+"A"
+],
+"ka-3604823319": [
+"B"
+],
+"ka-3577678288": [
+"A"
+],
+"ka-3577676169": [
+"A"
+],
+"ka-3577678313": [
+"A"
+],
+"ka-3577661361": [
+"A"
+],
+"ka-3577660646": [
+"A"
+],
+"ka-3577675439": [
+"A"
+],
+"ka-3577547492": [
+"A"
+],
+"ka-3524467269": [
+"A"
+],
+"ka-3604249611": [
+"B"
+],
+"ka-3603703686": [
+"B"
+],
+"ka-3547009312": [
+"A"
+],
+"ka-3602301510": [
+"A"
+],
+"ka-3601841252": [
+"A"
+],
+"ka-3601841238": [
+"A"
+],
+"ka-3601676975": [
+"A"
+],
+"ka-3601660732": [
+"A"
+],
+"ka-3601578783": [
+"A"
+],
+"ka-3601520227": [
+"A"
 ]
 },
 "zimmer": {
@@ -975,16 +1136,170 @@
 "keys": [
 "A"
 ]
+},
+"t:möblierteszimmerinmünchen14mbefristetabsofort:875": {
+"id": "ka-3577661364",
+"titel": "Möbliertes Zimmer in München, 14 m², befristet ab ",
+"keys": [
+"A"
+]
+},
+"t:möblierteszimmerinmünchen15mbefristetab01012027:875": {
+"id": "ka-3577658192",
+"titel": "Möbliertes Zimmer in München, 15 m², befristet ab ",
+"keys": [
+"A"
+]
+},
+"t:zwischenmietemünchen:800": {
+"id": "ka-3604823319",
+"titel": "Zwischenmiete München",
+"keys": [
+"B"
+]
+},
+"t:zimmerwillibaldstrasseroom5:825": {
+"id": "ka-3577678288",
+"titel": "Zimmer Willibaldstraße - room 5",
+"keys": [
+"A"
+]
+},
+"t:zimmerharthauserstrasse83room3:850": {
+"id": "ka-3577676169",
+"titel": "Zimmer Harthauserstraße 83, Room 3",
+"keys": [
+"A"
+]
+},
+"t:zimmerkarlmarxringroom2:845": {
+"id": "ka-3577678313",
+"titel": "Zimmer Karl-Marx-Ring, Room 2",
+"keys": [
+"A"
+]
+},
+"t:möblierteszimmerinmünchen12mbefristetab01012027:885": {
+"id": "ka-3577661361",
+"titel": "Möbliertes Zimmer in München, 12 m², befristet ab ",
+"keys": [
+"A"
+]
+},
+"t:möblierteszimmerinmünchen12mbefristetab26122026:890": {
+"id": "ka-3577660646",
+"titel": "Möbliertes Zimmer in München, 12 m², befristet ab ",
+"keys": [
+"A"
+]
+},
+"t:zimmerottobrunnerstr13room3:800": {
+"id": "ka-3577675439",
+"titel": "Zimmer Ottobrunnerstr. 13 - Room 3",
+"keys": [
+"A"
+]
+},
+"t:möblierteszimmerinmünchen15mbefristetabsofort:850": {
+"id": "ka-3577547492",
+"titel": "Möbliertes Zimmer in München, 15 m², befristet ab ",
+"keys": [
+"A"
+]
+},
+"t:4möbliertewgzimmerinmünchenhadernmodernisiert2026erstbezug:755": {
+"id": "ka-3524467269",
+"titel": "4 möblierte WG-Zimmer in München-Hadern | modernis",
+"keys": [
+"A"
+]
+},
+"t:gemütlicheswgzimmerab1501zuruntermiete:800": {
+"id": "ka-3604249611",
+"titel": "Gemütliches WG-Zimmer ab 15.01. zur Untermiete",
+"keys": [
+"B"
+]
+},
+"t:möblierteszimmeraufzeit:700": {
+"id": "ka-3603703686",
+"titel": "Möbliertes Zimmer auf Zeit",
+"keys": [
+"B"
+]
+},
+"t:wgzimmermünchenfrauenwg:700": {
+"id": "ka-3547009312",
+"titel": "WG-Zimmer München (Frauen-WG)",
+"keys": [
+"A"
+]
+},
+"t:modernesmöblierteswgzimmermitterrasseinmünchenlaim:825": {
+"id": "ka-3588122572",
+"titel": "Modernes möbliertes WG-Zimmer mit Terrasse in Münc",
+"keys": [
+"B"
+]
+},
+"t:günstigeszimmerzurübernachtunginbergamlaimmünchen:500": {
+"id": "ka-3602301510",
+"titel": "günstiges Zimmer zur Übernachtung in Berg am Laim ",
+"keys": [
+"A"
+]
+},
+"t:zimmerschweppermannstr84erwgroom4:830": {
+"id": "ka-3601841252",
+"titel": "Zimmer Schweppermannstr. 8 - 4er WG - Room 4",
+"keys": [
+"A"
+]
+},
+"t:zimmerschweppermannstr84erwgroom3:830": {
+"id": "ka-3601841238",
+"titel": "Zimmer Schweppermannstr. 8 - 4er WG - Room 3",
+"keys": [
+"A"
+]
+},
+"t:einzelwohnunguntermiete012027092027münchen:890": {
+"id": "ka-3601676975",
+"titel": "EINZEL WOHNUNG UNTERMIETE 01.2027-09.2027 MÜNCHEN",
+"keys": [
+"A"
+]
+},
+"t:zimmerhirschgartenallee:850": {
+"id": "ka-3601660732",
+"titel": "Zimmer Hirschgartenallee",
+"keys": [
+"A"
+]
+},
+"t:möblierteszimmerinmünchen18mbefristetabsofort:790": {
+"id": "ka-3601578783",
+"titel": "Möbliertes Zimmer in München, 18 m², befristet ab ",
+"keys": [
+"A"
+]
+},
+"t:möblierteszimmerinmünchen11mbefristetabsofort:850": {
+"id": "ka-3601520227",
+"titel": "Möbliertes Zimmer in München, 11 m², befristet ab ",
+"keys": [
+"A"
+]
 }
 },
 "rueckschau": {
 "nr": 1,
 "offen": {
-"WG-Gesucht 1-Zimmer": 39,
-"Kleinanzeigen": 2,
+"WG-Gesucht 1-Zimmer": 76,
+"Kleinanzeigen": 6,
 "WG-Gesucht WG-Zimmer": 1
 },
-"treffer": 14,
+"treffer": 36,
 "fehler": 0
 }
 }
