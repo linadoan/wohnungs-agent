@@ -525,8 +525,8 @@
 "wgg-9522813"
 ],
 "errors": {
-"WG-Gesucht": 0,
-"Kleinanzeigen": 0
+"WG-Gesucht": 1,
+"Kleinanzeigen": 1
 },
 "chat_id": "9029481420",
 "gemeldet": {
@@ -1939,6 +1939,6 @@
 "WG-Gesucht WG-Zimmer": 1
 },
 "treffer": 73,
-"fehler": 0
+"fehler": 2
 }
 }
