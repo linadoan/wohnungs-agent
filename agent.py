@@ -40,6 +40,7 @@ class Inserat:
     kontakt: str = ""
     hinweise: list = field(default_factory=list)
     beschreibung: str = ""
+    bis_nur_monat: bool = False
 
 
 # ---------- Helfer ----------
@@ -65,22 +66,57 @@ def ort_ok(ort, plz=None):
     return any(re.search(rf"(^|[\s\-/]){re.escape(s)}($|[\s\-/,])", o) for s in C.STADTTEILE)
 
 
-def zeitraum_ok(i: Inserat):
-    """True/False; fügt Hinweise hinzu."""
+def monatsende(x: date):
+    n = date(x.year + (x.month == 12), x.month % 12 + 1, 1)
+    return date.fromordinal(n.toordinal() - 1)
+
+
+def profil_zeitraum(i: Inserat, p):
+    """(ok, hinweise) für ein Profil."""
+    h = []
     if i.von is None:
-        i.hinweise.append("⚠️ Einzugsdatum prüfen")
-    elif not (C.FREI_AB_FRUEHESTENS <= i.von <= C.EINZUG_SPAETESTENS):
-        return False
-    elif i.von < C.EINZUG_FRUEHESTENS:
-        i.hinweise.append("frei schon im Dezember – Einzug zum 01.01. anfragen")
+        h.append("⚠️ Einzugsdatum prüfen")
+    elif not (p["frei_ab_fruehestens"] <= i.von <= p["einzug_spaetestens"]):
+        return False, h
+    elif i.von < p["einzug_fruehestens"]:
+        h.append(f"frei schon ab {i.von:%d.%m.} – Einzug zum {p['einzug_fruehestens']:%d.%m.} anfragen")
     if i.bis is None:
-        if not C.UNBEFRISTET_OK:
-            return False
-        if not any("Enddatum" in h for h in i.hinweise):
-            i.hinweise.append("unbefristet (2. Wahl) oder Enddatum prüfen")
-    elif i.bis < C.AUSZUG_FRUEHESTENS:
-        return False
-    return True
+        if any("Enddatum" in x for x in i.hinweise):
+            return True, h            # befristet, Ende unbekannt -> prüfen
+        if not p["unbefristet_ok"]:
+            return False, h
+        h.append("unbefristet (2. Wahl) oder Enddatum prüfen")
+        return True, h
+    lo, hi = (i.bis.replace(day=1), monatsende(i.bis)) if i.bis_nur_monat else (i.bis, i.bis)
+    if hi < p["auszug_fruehestens"]:
+        return False, h
+    if p["auszug_spaetestens"] and lo > p["auszug_spaetestens"]:
+        return False, h
+    if i.bis_nur_monat:
+        h.append("Auszug nur als Monat angegeben")
+    return True, h
+
+
+def profile_fuer(i: Inserat, text=None, nur=None):
+    """Liste (profil, hinweise) aller passenden Profile. text=None -> nur Vorfilter."""
+    out = []
+    for p in (nur or C.PROFILE):
+        if i.preis and i.preis > p["max_warmmiete"]:
+            continue
+        if i.von is None and i.bis is None and text is None and i.quelle == "Kleinanzeigen":
+            out.append((p, [])); continue    # KA-Daten erst auf der Detailseite
+        ok, h = profil_zeitraum(i, p)
+        if not ok:
+            continue
+        if text is not None and i.art == "WG-Zimmer":
+            if p["wg_max_personen"] and i.wg_personen and i.wg_personen > p["wg_max_personen"]:
+                continue
+            if p["wg_max_personen"] and not i.wg_personen:
+                h.append("WG-Größe prüfen")
+            if p["wg_stil_pflicht"] and not any(k in text for k in C.WG_STIL_KEYWORDS):
+                continue
+        out.append((p, h))
+    return out
 
 
 def vorname(kontakt):
@@ -211,6 +247,7 @@ def ka_detail(i: Inserat):
     mietart = details.get("mietart", "").lower()
     bis = details.get("verfügbar bis") or details.get("frei bis")
     i.bis = ka_monat(bis) if bis else None
+    i.bis_nur_monat = bool(i.bis and not re.search(r"\d{1,2}\.\d{1,2}\.", bis or ""))
     if i.bis is None and "befristet" in mietart and "unbefristet" not in mietart:
         i.hinweise.append("befristet – Enddatum im Text prüfen")
     if m := re.search(r"(\d+)\s*er[\s-]?wg", desc.lower() + " " + i.titel.lower()):
@@ -303,41 +340,42 @@ def telegram(text):
     tok, chat = (os.environ.get("TELEGRAM_TOKEN") or "").strip(), CHAT["id"]
     if not tok or not chat:
         print("---- (kein Telegram konfiguriert) ----\n" + text)
-        return True
-    for versuch in range(4):  # kurze Netzwerkfehler abfangen statt den Lauf abzubrechen
-        try:
-            r = requests.post(f"https://api.telegram.org/bot{tok}/sendMessage", timeout=30,
-                              json={"chat_id": chat, "text": text, "parse_mode": "HTML", "disable_web_page_preview": True})
-        except requests.RequestException as ex:
-            print(f"Telegram-Verbindungsfehler (Versuch {versuch + 1}/4): {ex}")
-        else:
-            if r.ok:
-                return True
-            print("Telegram-Fehler:", r.status_code, r.text[:300])
-            if r.status_code != 429 and r.status_code < 500:
-                return False  # z.B. ungültiges HTML: Wiederholen bringt nichts
-        time.sleep(2 ** versuch * 3)
-    return False
+        return
+    r = requests.post(f"https://api.telegram.org/bot{tok}/sendMessage", timeout=30,
+                      json={"chat_id": chat, "text": text, "parse_mode": "HTML", "disable_web_page_preview": True})
+    if not r.ok:
+        print("Telegram-Fehler:", r.status_code, r.text[:300])
 
 
-def melde(i: Inserat):
+def melde(i: Inserat, treffer):
     e = html.escape
     zr = f"{i.von:%d.%m.%Y}" if i.von else "?"
     zr += f" – {i.bis:%d.%m.%Y}" if i.bis else " – unbefristet/?"
+    if i.bis_nur_monat and i.bis:
+        zr = zr.rsplit("– ", 1)[0] + f"– {i.bis:%m/%Y}"
     art = i.art + (f" ({i.wg_personen}er WG)" if i.wg_personen else "")
-    lines = [f"🏠 <b>{e(i.titel[:120])}</b>",
+    labels = " + ".join(p["label"] for p, _ in treffer)
+    lines = [f"<b>{e(labels)}</b>", f"🏠 <b>{e(i.titel[:120])}</b>",
              f"💶 {i.preis or '?'} € · {e(i.groesse)} · {e(art)}",
              f"📍 {e(i.ort)}", f"📅 {zr}", f"🔎 {i.quelle}"]
-    if i.hinweise:
-        lines.append("ℹ️ " + e("; ".join(i.hinweise)))
+    hinweise = list(dict.fromkeys(i.hinweise + [x for _, h in treffer for x in h]))
+    if hinweise:
+        lines.append("ℹ️ " + e("; ".join(hinweise)))
     lines.append(f'👉 <a href="{e(i.url)}">Zum Inserat</a>')
-    return telegram("\n".join(lines)) and telegram(f"<pre>{e(anfrage(i))}</pre>")
+    telegram("\n".join(lines))
+    if any(p["anfrage"] for p, _ in treffer):
+        telegram(f"<pre>{e(anfrage(i))}</pre>")
 
 
 # ---------- Ablauf ----------
 def main():
     state = json.loads(STATE_FILE.read_text()) if STATE_FILE.exists() else {"seen": [], "errors": {}}
     seen = set(state["seen"])
+    # Einmalig: bereits gesehene Inserate nachträglich nur gegen neue Profile prüfen
+    if "nachpruefen" not in state:
+        state["nachpruefen"] = list(seen)
+    nachpruefen = set(state["nachpruefen"])
+    neue_profile = [p for p in C.PROFILE if p["label"].startswith("🔵")]
     chat_id(state)
     if os.environ.get("TELEGRAM_TOKEN") and not CHAT["id"]:
         return  # erst suchen, wenn Telegram verbunden ist
@@ -358,16 +396,17 @@ def main():
             continue
 
         for i in items:
-            if i.id in seen:
+            nur = None
+            if i.id in nachpruefen:
+                nur = neue_profile
+            elif i.id in seen:
                 continue
             # Vorfilter ohne Detailseite
             plz = i.ort[:5] if i.ort[:5].isdigit() else None
-            if i.preis and i.preis > C.MAX_WARMMIETE:
-                seen.add(i.id); continue
             if i.ort and not ort_ok(i.ort, plz):
-                seen.add(i.id); continue
-            if i.quelle == "WG-Gesucht" and not zeitraum_ok(i):
-                seen.add(i.id); continue
+                seen.add(i.id); nachpruefen.discard(i.id); continue
+            if not profile_fuer(i, nur=nur):
+                seen.add(i.id); nachpruefen.discard(i.id); continue
             if details_left <= 0:
                 break  # nächster Lauf macht weiter (nicht als gesehen markiert)
             details_left -= 1
@@ -377,24 +416,15 @@ def main():
                 print("Detailfehler", i.url, ex)
                 continue
             seen.add(i.id)
+            nachpruefen.discard(i.id)
             if text is None:
                 continue
             if any(k in text for k in C.AUSSCHLUSS_KEYWORDS):
                 continue
-            if i.quelle == "Kleinanzeigen" and not zeitraum_ok(i):
+            passend = profile_fuer(i, text, nur=nur)
+            if not passend:
                 continue
-            if i.preis and i.preis > C.MAX_WARMMIETE:
-                continue
-            if i.art == "WG-Zimmer":
-                if i.wg_personen and i.wg_personen > C.WG_MAX_PERSONEN:
-                    continue
-                if not i.wg_personen:
-                    i.hinweise.append("WG-Größe prüfen")
-                if not any(k in text for k in C.WG_STIL_KEYWORDS):
-                    continue
-            if not melde(i):
-                seen.discard(i.id)  # nicht gesendet: im nächsten Lauf erneut versuchen
-                continue
+            melde(i, passend)
             treffer += 1
 
     print(f"Fertig: {treffer} Treffer gefunden")
@@ -402,6 +432,7 @@ def main():
         print("Testmodus (kein Telegram): gesehene Inserate werden nicht gespeichert.")
         return
     state["seen"] = list(seen)
+    state["nachpruefen"] = [x for x in nachpruefen if x in {i for i in seen}]
     STATE_FILE.write_text(json.dumps(state, indent=0))
 
 

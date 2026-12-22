@@ -1,13 +1,37 @@
 """Alle Suchkriterien an einem Ort. Hier anpassen, der Rest läuft automatisch."""
 from datetime import date
 
-MAX_WARMMIETE = 900                     # € inkl. Nebenkosten
-EINZUG_FRUEHESTENS = date(2027, 1, 1)
-FREI_AB_FRUEHESTENS = date(2026, 12, 1)   # Angebote ab Dez. auch melden (Einzug 01.01. anfragen)
-EINZUG_SPAETESTENS = date(2027, 1, 15)
-AUSZUG_FRUEHESTENS = date(2027, 8, 31)  # befristete Angebote müssen mind. bis hier laufen
-UNBEFRISTET_OK = True                   # unbefristet = zweite Wahl, wird markiert
-WG_MAX_PERSONEN = 3                     # inkl. dir -> max. 2 Mitbewohner
+# Suchprofile – jedes Inserat wird gegen alle Profile geprüft und mit dem Label markiert
+PROFILE = [
+    dict(
+        label="🟢 Suche A · Jan–Aug",
+        max_warmmiete=900,
+        frei_ab_fruehestens=date(2026, 12, 1),   # Dez. mit Hinweis
+        einzug_fruehestens=date(2027, 1, 1),
+        einzug_spaetestens=date(2027, 1, 15),
+        auszug_fruehestens=date(2027, 8, 31),
+        auszug_spaetestens=None,
+        unbefristet_ok=True,                      # als 2. Wahl markiert
+        wg_max_personen=3,                        # inkl. dir
+        wg_stil_pflicht=True,                     # Altbau/modern/saniert
+        anfrage=True,
+    ),
+    dict(
+        label="🔵 Suche B · Jan–Apr",
+        max_warmmiete=850,
+        frei_ab_fruehestens=date(2026, 12, 1),
+        einzug_fruehestens=date(2027, 1, 1),
+        einzug_spaetestens=date(2027, 1, 11),
+        auszug_fruehestens=date(2027, 4, 4),
+        auszug_spaetestens=date(2027, 4, 15),
+        unbefristet_ok=False,
+        wg_max_personen=None,
+        wg_stil_pflicht=False,
+        anfrage=False,
+    ),
+]
+MAX_WARMMIETE = max(p["max_warmmiete"] for p in PROFILE)
+EINZUG_FRUEHESTENS = min(p["einzug_fruehestens"] for p in PROFILE)
 
 # WG-Zimmer nur, wenn eins dieser Wörter im Inserat steht
 WG_STIL_KEYWORDS = ["altbau", "saniert", "renoviert", "modern", "neubau", "erstbezug", "hochwertig", "stuck", "dielen"]
