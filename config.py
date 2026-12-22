@@ -15,6 +15,7 @@ PROFILE = [
         unbefristet_ok=True,                      # als 2. Wahl markiert
         wg_max_personen=3,                        # inkl. dir
         wg_stil_pflicht=True,                     # Altbau/modern/saniert
+        umkreis="WERKSVIERTEL",                   # max. ~30 Min bis air up, siehe unten
         anfrage=True,
     ),
     dict(
@@ -41,7 +42,35 @@ EINZUG_FRUEHESTENS = min(p["einzug_fruehestens"] for p in PROFILE)
 # WG-Zimmer nur, wenn eins dieser Wörter im Inserat steht
 WG_STIL_KEYWORDS = ["altbau", "saniert", "renoviert", "modern", "neubau", "erstbezug", "hochwertig", "stuck", "dielen"]
 
-# Stadtteile mit max. ~30 Min Öffis zum Ostbahnhof / Werksviertel
+# Strenger Umkreis: max. ~30 Min Öffis von Tür zu Tür (geschätzt). Die Postleitzahl entscheidet;
+# der Stadtteil zählt nur, solange keine Postleitzahl bekannt ist.
+#   nah    = passt
+#   grenze = wird gemeldet, mit Hinweis "Fahrzeit prüfen"
+#   alles andere fällt weg (z. B. Pasing, Obermenzing, Freimann, Hadern, Blumenau, 80689)
+UMKREIS = {
+    "WERKSVIERTEL": dict(
+        ziel="Werksviertel-Mitte, München",
+        plz_nah={
+            "80331", "80333", "80335", "80336", "80337", "80339", "80469", "80538", "80539", "80799",
+            "81539", "81541", "81543", "81667", "81669", "81671", "81673", "81675", "81677", "81679", "81735",
+        },
+        plz_grenze={
+            "80634", "80636", "80637", "80639", "80686", "80687", "80796", "80797", "80798", "80801", "80802",
+            "80803", "80804", "80805", "81369", "81371", "81373", "81379", "81545", "81547", "81549", "81737",
+            "81739", "81825", "81827", "81829", "81925", "81927", "81929", "85540", "85774",
+        },
+        nah=["altstadt", "lehel", "zentrum", "au", "haidhausen", "berg am laim", "berg-am-laim", "werksviertel",
+             "ramersdorf", "giesing", "obergiesing", "untergiesing", "maxvorstadt", "ludwigsvorstadt",
+             "isarvorstadt", "glockenbach", "gärtnerplatz", "schlachthof", "schwanthalerhöhe", "westend",
+             "theresienhöhe", "steinhausen", "zamdorf", "bogenhausen"],
+        grenze=["perlach", "neuperlach", "fasangarten", "harlaching", "trudering", "riem", "messestadt", "denning",
+                "englschalking", "oberföhring", "daglfing", "schwabing", "schwabing-west", "schwabing-freimann",
+                "sendling", "neuhausen", "nymphenburg", "laim", "haar", "unterföhring"],
+        raus=["pasing", "obermenzing", "hadern", "blumenau", "freimann"],
+    ),
+}
+
+# Suche B: grober Umkreis nach Stadtteilen
 STADTTEILE = [
     "au", "haidhausen", "au-haidhausen", "bogenhausen", "berg am laim", "ramersdorf", "perlach", "neuperlach",
     "giesing", "obergiesing", "untergiesing", "fasangarten", "harlaching", "trudering", "riem", "messestadt",

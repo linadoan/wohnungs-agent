@@ -8,6 +8,7 @@ import time
 from dataclasses import dataclass, field
 from datetime import date, datetime
 from pathlib import Path
+from urllib.parse import urlencode
 
 import requests
 from bs4 import BeautifulSoup
@@ -41,12 +42,17 @@ class Inserat:
     hinweise: list = field(default_factory=list)
     beschreibung: str = ""
     bis_nur_monat: bool = False
+    adresse: str = ""             # Straße, falls bekannt
+    plz: str = ""
 
 
 # ---------- Helfer ----------
 def get(url):
     time.sleep(C.PAUSE_SEKUNDEN)
     r = S.get(url, timeout=30)
+    if r.status_code in (403, 429, 500, 502, 503):  # kurz gebremst: einmal abwarten und wiederholen
+        time.sleep(15)
+        r = S.get(url, timeout=30)
     r.raise_for_status()
     return r.text
 
@@ -64,6 +70,38 @@ def ort_ok(ort, plz=None):
         return True
     o = ort.lower()
     return any(re.search(rf"(^|[\s\-/]){re.escape(s)}($|[\s\-/,])", o) for s in C.STADTTEILE)
+
+
+def hat_ort(text, namen):
+    return any(re.search(rf"(^|[\s\-/]){re.escape(n)}($|[\s\-/,])", text) for n in namen)
+
+
+def ort_profil(i: Inserat, p):
+    """(ok, hinweise): liegt das Inserat im Umkreis des Profils?"""
+    plz = i.plz or (i.ort[:5] if i.ort[:5].isdigit() else "")
+    u = C.UMKREIS.get(p.get("umkreis"))
+    if not u:                              # grober Umkreis (Suche B)
+        return not i.ort or ort_ok(i.ort, plz or None), []
+    if plz:
+        if plz in u["plz_nah"]:
+            return True, []
+        return plz in u["plz_grenze"], ["🚇 Fahrzeit prüfen"]
+    if not i.ort:
+        return True, ["🚇 Ort unbekannt, Fahrzeit prüfen"]
+    o = i.ort.split(" · ")[0].lower()
+    if o.strip() != "schwabing-freimann" and hat_ort(o, u["raus"]):
+        return False, []
+    if hat_ort(o, u["grenze"]):
+        return True, ["🚇 Fahrzeit prüfen"]
+    return hat_ort(o, u["nah"]), []
+
+
+def route(i: Inserat, ziel):
+    start = ", ".join(x for x in (i.adresse, f"{i.plz} München".strip()) if x)
+    if not i.adresse and not i.plz:
+        start = i.ort.replace(" · ", ", ") + ", München"
+    return "https://www.google.com/maps/dir/?" + urlencode(
+        {"api": 1, "origin": start, "destination": ziel, "travelmode": "transit"})
 
 
 def monatsende(x: date):
@@ -105,11 +143,15 @@ def profile_fuer(i: Inserat, text=None, nur=None):
     for p in (nur or C.PROFILE):
         if i.preis and i.preis > p["max_warmmiete"]:
             continue
+        nah, ort_h = ort_profil(i, p)
+        if not nah:
+            continue
         if i.von is None and i.bis is None and text is None and i.quelle == "Kleinanzeigen":
             out.append((p, [])); continue    # KA-Daten erst auf der Detailseite
         ok, h = profil_zeitraum(i, p)
         if not ok:
             continue
+        h += ort_h
         if text is not None and i.art == "WG-Zimmer":
             if p["wg_max_personen"] and i.wg_personen and i.wg_personen > p["wg_max_personen"]:
                 continue
@@ -209,6 +251,8 @@ def wgg_detail(i: Inserat):
     t = txt(soup.body).lower()
     if m := re.search(r"gesamtmiete\s*:?\s*(\d[\d.]*)\s*€", t):
         i.preis = int(m.group(1).replace(".", ""))
+    if m := re.search(r"\badresse\s+(.{0,60}?)\s*\b(8\d{4})\s+münchen", t):
+        i.adresse, i.plz = m[1].strip().title(), m[2]
     return t
 
 
@@ -264,6 +308,9 @@ def ka_detail(i: Inserat):
     desc = txt(soup.select_one("#viewad-description-text"))
     i.beschreibung = desc
     i.titel = txt(soup.select_one("#viewad-title")) or i.titel
+    i.adresse = txt(soup.select_one("#street-address")).strip(" ,")
+    if m := re.match(r"\s*(\d{5})\s+(.+)", txt(soup.select_one("#viewad-locality"))):
+        i.plz, i.ort = m[1], f"{m[1]} {m[2]}".replace("München - ", "")
     page = txt(soup.body)
     m = re.search(r"\b[A-ZÄÖÜ]\s+([A-ZÄÖÜ][a-zäöüß]+)[^|]{0,20}?\s+Privater Nutzer", page)
     i.kontakt = m.group(1) if m else ""
@@ -419,6 +466,9 @@ def melde(i: Inserat, treffer):
     if hinweise:
         lines.append("ℹ️ " + e("; ".join(hinweise)))
     lines.append(f'👉 <a href="{e(i.url)}">Zum Inserat</a>')
+    ziel = next((C.UMKREIS[p["umkreis"]]["ziel"] for p, _ in treffer if p.get("umkreis")), None)
+    if ziel and (i.adresse or i.plz or i.ort):
+        lines.append(f'🚇 <a href="{e(route(i, ziel))}">Fahrzeit bis Werksviertel</a>')
     if not telegram("\n".join(lines)):
         return False
     if any(p["anfrage"] for p, _ in treffer):
@@ -482,8 +532,7 @@ def pruefe(items, detail, state, seen, budget, details_left):
         schon = state["gemeldet"].get(i.id, [])
         offen = [p for p in C.PROFILE if p["key"] not in schon]
         # Vorfilter ohne Detailseite
-        plz = i.ort[:5] if i.ort[:5].isdigit() else None
-        if (not offen or (i.ort and not ort_ok(i.ort, plz)) or (i.preis and i.preis < C.MIN_MIETE)
+        if (not offen or (i.preis and i.preis < C.MIN_MIETE)
                 or not profile_fuer(i, nur=offen)):
             seen.add(i.id)
             continue
@@ -532,6 +581,7 @@ def rueckschau(state, seen, budget, details_left):
         return
     for name in list(r["offen"]):
         laden, detail, erste = QUELLEN[name]
+        bekannt, ohne_neues = set(seen), 0
         while budget.zeit_ok():
             n = r["offen"][name]
             try:
@@ -544,7 +594,10 @@ def rueckschau(state, seen, budget, details_left):
                     r["offen"][name] = n + 1
                 break
             r["fehler"] = 0
-            if not items or n >= 100:
+            # WG-Gesucht wiederholt hinter dem Ende die letzte Seite, statt eine leere zu liefern
+            ohne_neues = 0 if any(i.id not in bekannt for i in items) else ohne_neues + 1
+            bekannt |= {i.id for i in items}
+            if not items or ohne_neues >= 4 or n >= 100:
                 del r["offen"][name]
                 print(f"Rückschau {name}: fertig nach {n} Seiten")
                 break
