@@ -1,24 +1,39 @@
 {
 "seen": [
 "ka-3356878351",
+"ka-3362513713",
 "ka-3362515194",
 "ka-3362516390",
 "ka-3362525337",
+"ka-3362528839",
+"ka-3362532760",
 "ka-3362535689",
+"ka-3362537273",
+"ka-3362539230",
 "ka-3362548169",
+"ka-3362582350",
 "ka-3362746853",
 "ka-3415012840",
 "ka-3415013710",
 "ka-3501441904",
+"ka-3519052374",
 "ka-3524467269",
 "ka-3533089777",
 "ka-3542937796",
+"ka-3545593447",
 "ka-3547009312",
 "ka-3553568116",
+"ka-3556469778",
+"ka-3556845006",
+"ka-3561460764",
 "ka-3561552844",
+"ka-3563327185",
 "ka-3564804351",
+"ka-3566279476",
+"ka-3569499494",
 "ka-3569665780",
 "ka-3570633640",
+"ka-3571215069",
 "ka-3574498024",
 "ka-3577547492",
 "ka-3577629194",
@@ -86,18 +101,119 @@
 "ka-3580126603",
 "ka-3581827477",
 "ka-3586278592",
+"ka-3587259415",
+"ka-3587930854",
 "ka-3588122572",
+"ka-3588564833",
+"ka-3589810667",
 "ka-3589857404",
 "ka-3589943751",
+"ka-3590082456",
 "ka-3590093771",
+"ka-3590118306",
+"ka-3590302633",
+"ka-3590573629",
+"ka-3590611022",
+"ka-3591309537",
+"ka-3591374378",
+"ka-3591391833",
+"ka-3591400470",
+"ka-3591569743",
+"ka-3591744079",
+"ka-3591954932",
+"ka-3592016806",
+"ka-3592439402",
+"ka-3592472652",
+"ka-3592489510",
+"ka-3592532619",
+"ka-3592551947",
+"ka-3592752506",
+"ka-3592828742",
 "ka-3592883589",
 "ka-3592943271",
+"ka-3592965622",
+"ka-3593085078",
+"ka-3593202466",
+"ka-3593400896",
+"ka-3593406191",
+"ka-3593512034",
+"ka-3593546653",
+"ka-3593669509",
 "ka-3593678647",
+"ka-3593756422",
+"ka-3593816466",
 "ka-3594299864",
+"ka-3594373360",
+"ka-3594491427",
+"ka-3594613921",
+"ka-3594625176",
+"ka-3594765719",
+"ka-3594864667",
+"ka-3594864699",
+"ka-3595027887",
+"ka-3595065013",
+"ka-3595067857",
+"ka-3595115975",
+"ka-3595137434",
+"ka-3595206345",
+"ka-3595238896",
+"ka-3595245893",
+"ka-3595275781",
+"ka-3595336960",
+"ka-3595339966",
+"ka-3595572016",
+"ka-3595784697",
+"ka-3595805745",
+"ka-3595904574",
+"ka-3595940718",
+"ka-3596264067",
+"ka-3596572720",
+"ka-3596662233",
+"ka-3596685396",
+"ka-3596725147",
+"ka-3596896946",
+"ka-3596898403",
+"ka-3596915819",
 "ka-3597109845",
+"ka-3597170860",
+"ka-3597377561",
+"ka-3597543073",
 "ka-3597566526",
+"ka-3597590284",
+"ka-3597599400",
+"ka-3597629971",
+"ka-3597956412",
+"ka-3598833924",
 "ka-3598867391",
+"ka-3599001644",
+"ka-3599012594",
+"ka-3599152135",
+"ka-3599239265",
+"ka-3599283989",
+"ka-3599379133",
+"ka-3599392771",
+"ka-3599533448",
+"ka-3599576647",
+"ka-3599581720",
+"ka-3599604202",
+"ka-3599743700",
+"ka-3599751449",
 "ka-3599869014",
+"ka-3599902687",
+"ka-3599905203",
+"ka-3600019422",
+"ka-3600093983",
+"ka-3600137722",
+"ka-3600236599",
+"ka-3600241150",
+"ka-3600370180",
+"ka-3600475999",
+"ka-3600500505",
+"ka-3600644834",
+"ka-3600753430",
+"ka-3600754001",
+"ka-3601081158",
+"ka-3601096378",
 "ka-3601156589",
 "ka-3601268448",
 "ka-3601272432",
@@ -157,7 +273,11 @@
 "wgg-10310592",
 "wgg-10485566",
 "wgg-10669873",
+"wgg-11089589",
 "wgg-11131154",
+"wgg-11458927",
+"wgg-11743948",
+"wgg-11943233",
 "wgg-11965957",
 "wgg-11968021",
 "wgg-11993561",
@@ -166,10 +286,13 @@
 "wgg-12139052",
 "wgg-12157580",
 "wgg-12160799",
+"wgg-12164020",
 "wgg-12218869",
 "wgg-12222762",
 "wgg-12254333",
 "wgg-12392745",
+"wgg-12524788",
+"wgg-12561308",
 "wgg-12562216",
 "wgg-12843984",
 "wgg-13009991",
@@ -178,19 +301,27 @@
 "wgg-13540709",
 "wgg-13593302",
 "wgg-13602331",
+"wgg-13643182",
 "wgg-13646491",
+"wgg-13735272",
 "wgg-13735322",
 "wgg-13884928",
 "wgg-13974137",
+"wgg-14057893",
 "wgg-14081791",
+"wgg-14163894",
 "wgg-14223028",
 "wgg-14232423",
+"wgg-14237735",
 "wgg-14290777",
+"wgg-14309340",
 "wgg-14309366",
+"wgg-14311490",
 "wgg-14312178",
 "wgg-14319843",
 "wgg-14320549",
 "wgg-14320565",
+"wgg-14320568",
 "wgg-14320582",
 "wgg-14320629",
 "wgg-14322696",
@@ -227,6 +358,7 @@
 "wgg-14438694",
 "wgg-14439285",
 "wgg-14443317",
+"wgg-14444763",
 "wgg-14445015",
 "wgg-14445578",
 "wgg-14445579",
@@ -237,12 +369,15 @@
 "wgg-14455325",
 "wgg-14458365",
 "wgg-14462429",
+"wgg-14465473",
 "wgg-14469389",
 "wgg-14473808",
+"wgg-14479239",
 "wgg-14483691",
 "wgg-14486815",
 "wgg-14486854",
 "wgg-14490309",
+"wgg-14490595",
 "wgg-14493650",
 "wgg-14498012",
 "wgg-14498544",
@@ -261,6 +396,7 @@
 "wgg-6309691",
 "wgg-6855095",
 "wgg-7177251",
+"wgg-7341320",
 "wgg-7898618",
 "wgg-9522813"
 ],
@@ -386,7 +522,8 @@
 "A"
 ],
 "ka-3599581720": [
-"A"
+"A",
+"B"
 ],
 "ka-3599604202": [
 "A"
@@ -596,7 +733,8 @@
 "A"
 ],
 "ka-3593202466": [
-"A"
+"A",
+"B"
 ],
 "wgg-14449249": [
 "A"
@@ -1007,6 +1145,69 @@
 ],
 "ka-3601520227": [
 "A"
+],
+"wgg-14311490": [
+"A"
+],
+"ka-3588564833": [
+"A"
+],
+"ka-3561460764": [
+"B"
+],
+"ka-3599751449": [
+"A"
+],
+"ka-3599533448": [
+"B"
+],
+"ka-3571215069": [
+"A",
+"B"
+],
+"ka-3597170860": [
+"B"
+],
+"ka-3596915819": [
+"A",
+"B"
+],
+"ka-3556469778": [
+"A"
+],
+"ka-3595805745": [
+"B"
+],
+"ka-3595572016": [
+"A",
+"B"
+],
+"ka-3595238896": [
+"B"
+],
+"ka-3595206345": [
+"B"
+],
+"ka-3594864667": [
+"A"
+],
+"ka-3593756422": [
+"A"
+],
+"ka-3593400896": [
+"B"
+],
+"ka-3593406191": [
+"B"
+],
+"ka-3592439402": [
+"A"
+],
+"ka-3563327185": [
+"A"
+],
+"ka-3590118306": [
+"B"
 ]
 },
 "zimmer": {
@@ -1290,16 +1491,165 @@
 "keys": [
 "A"
 ]
+},
+"t:2erwgzimmertoplagebergamlaim:900": {
+"id": "wgg-14311490",
+"titel": "2er WG Zimmer TOP LAGE Berg Am Laim",
+"keys": [
+"A"
+]
+},
+"s:grafingerstr:20m:2": {
+"id": "wgg-14311490",
+"titel": "2er WG Zimmer TOP LAGE Berg Am Laim",
+"keys": [
+"A"
+]
+},
+"t:möblierteswgzimmerinrenovierter5erwg:755": {
+"id": "ka-3588564833",
+"titel": "Möbliertes WG-Zimmer in renovierter 5er-WG",
+"keys": [
+"A"
+]
+},
+"t:15mzimmerineinemwghausmünchennähetierparkhellabrunn:700": {
+"id": "ka-3561460764",
+"titel": "15 m² Zimmer in einem WG-Haus – München, Nähe Tier",
+"keys": [
+"B"
+]
+},
+"t:möblierteswgzimmerrund10mmiteigenembalkonsendlingwestparku6in2minutenabfeb2027:700": {
+"id": "ka-3599751449",
+"titel": "Möbliertes WG-Zimmer, rund 10 m² mit eigenem Balko",
+"keys": [
+"A"
+]
+},
+"t:schöneszimmerzentraluntermiete:750": {
+"id": "ka-3599581720",
+"titel": "Schönes Zimmer zentral, Untermiete",
+"keys": [
+"B"
+]
+},
+"t:wgzimmer25qmingemütlicherfrauenwginpasingobermenzing:724": {
+"id": "ka-3599533448",
+"titel": "WG Zimmer (25qm) in gemütlicher Frauen-WG in Pasin",
+"keys": [
+"B"
+]
+},
+"t:charmantesapartmentmitsepkücheundbadmitfenster:715": {
+"id": "ka-3571215069",
+"titel": "Charmantes Apartment mit sep. Küche und Bad mit Fe",
+"keys": [
+"A",
+"B"
+]
+},
+"t:wgzimmerallinclusiveab15012027verfügbaronlinebuchungmöglich:750": {
+"id": "ka-3596915819",
+"titel": "WG-Zimmer – All-Inclusive & ab 15.01.2027 verfügba",
+"keys": [
+"A",
+"B"
+]
+},
+"t:zimmerin4erwgfür1personkeinepaaresendlingsendlingroomfor1person:690": {
+"id": "ka-3556469778",
+"titel": "Zimmer in 4er-WG für 1 Person (keine Paare) Sendli",
+"keys": [
+"A"
+]
+},
+"t:neuwgzimmerimlehelzuvermieten:750": {
+"id": "ka-3595805745",
+"titel": "NEU!!! WG Zimmer im Lehel zu vermieten",
+"keys": [
+"B"
+]
+},
+"t:deinneueszuhausemöbliertewgzimmer835885warm:835": {
+"id": "ka-3595572016",
+"titel": "Dein neues Zuhause. Möblierte WG-Zimmer | 835-885 ",
+"keys": [
+"A",
+"B"
+]
+},
+"t:wgzimmermünchenschwabingfürpendlerodervollzeit:785": {
+"id": "ka-3595238896",
+"titel": "WG-Zimmer, München-Schwabing, für Pendler oder Vol",
+"keys": [
+"B"
+]
+},
+"t:wgzimmertoplageschwabingnaheunimöbliertabjanuar:849": {
+"id": "ka-3595206345",
+"titel": "WG Zimmer - top Lage Schwabing - nahe Uni! - möbli",
+"keys": [
+"B"
+]
+},
+"t:möblierteswgzimmerinschwabingwest4erwgim6ogmitbalkonabsofort:820": {
+"id": "ka-3594864667",
+"titel": "Möbliertes WG-Zimmer in Schwabing-West – 4er-WG im",
+"keys": [
+"A"
+]
+},
+"t:neugründungeinerzentralen4erwginmünchenneuhausen:800": {
+"id": "ka-3593756422",
+"titel": "Neugründung einer zentralen 4er-WG in München-Neuh",
+"keys": [
+"A"
+]
+},
+"t:untervermietenvon22dezemberbis22januar:750": {
+"id": "ka-3593400896",
+"titel": "Untervermieten von 22 Dezember bis 22 Januar",
+"keys": [
+"B"
+]
+},
+"t:zwischenmietergesucht1727122026:850": {
+"id": "ka-3593202466",
+"titel": "ZWISCHENMIETER GESUCHT - 17.-27.12.2026",
+"keys": [
+"B"
+]
+},
+"t:souterrainwhginmucfür12weiblwiesnbedienungenmesse:900": {
+"id": "ka-3592439402",
+"titel": "Souterrain Whg. in Muc für 1-2 weibl.Wiesnbedienun",
+"keys": [
+"A"
+]
+},
+"t:bogenhausenmöblierteswgzimmer23mmitbalkonzugangin4erwgmit2duschenundeinemseparat:780": {
+"id": "ka-3563327185",
+"titel": "BOGENHAUSEN: Möbliertes WG-Zimmer (23 m²) mit Balk",
+"keys": [
+"A"
+]
+},
+"t:unmöbliertewgzimmer2x11und15minmünchenmitterrasse:620": {
+"id": "ka-3590118306",
+"titel": "Unmöblierte WG-Zimmer (2x11 und 15 m²) in München ",
+"keys": [
+"B"
+]
 }
 },
 "rueckschau": {
 "nr": 1,
 "offen": {
-"WG-Gesucht 1-Zimmer": 76,
-"Kleinanzeigen": 6,
+"Kleinanzeigen": 10,
 "WG-Gesucht WG-Zimmer": 1
 },
-"treffer": 36,
+"treffer": 57,
 "fehler": 0
 }
 }
