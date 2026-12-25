@@ -683,6 +683,7 @@
 "wgg-12897554",
 "wgg-12897558",
 "wgg-12897570",
+"wgg-12897573",
 "wgg-12897577",
 "wgg-12897583",
 "wgg-12897585",
@@ -1749,8 +1750,11 @@
 "wgg-14522300",
 "wgg-14522595",
 "wgg-14522837",
+"wgg-14523404",
+"wgg-14523405",
 "wgg-14525317",
 "wgg-14525340",
+"wgg-14525446",
 "wgg-14525458",
 "wgg-14525471",
 "wgg-2055268",
@@ -2930,6 +2934,9 @@
 ],
 "wgg-14263252": [
 "B"
+],
+"wgg-14523404": [
+"A"
 ]
 },
 "zimmer": {
@@ -4196,6 +4203,20 @@
 "titel": "2er WG Maxvorstadt Befristet",
 "keys": [
 "B"
+]
+},
+"t:müncheni10m2zimmeristadelheimerstrasse23we5zimmer2:795": {
+"id": "wgg-14523404",
+"titel": "München I 10 m2 Zimmer I Stadelheimerstraße 23 | W",
+"keys": [
+"A"
+]
+},
+"s:stadelheimerstr:10m:3": {
+"id": "wgg-14523404",
+"titel": "München I 10 m2 Zimmer I Stadelheimerstraße 23 | W",
+"keys": [
+"A"
 ]
 }
 },
