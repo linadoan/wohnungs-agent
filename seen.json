@@ -456,6 +456,8 @@
 "ka-3606195800",
 "ka-3606792918",
 "ka-3606960781",
+"ka-3607165208",
+"ka-3607178325",
 "wgg-10030106",
 "wgg-10034711",
 "wgg-10043345",
@@ -1220,6 +1222,7 @@
 "wgg-14394053",
 "wgg-14394069",
 "wgg-14394266",
+"wgg-14396833",
 "wgg-14396834",
 "wgg-14396835",
 "wgg-14396836",
@@ -1759,6 +1762,8 @@
 "wgg-14525471",
 "wgg-14526200",
 "wgg-14527075",
+"wgg-14528544",
+"wgg-14528574",
 "wgg-2055268",
 "wgg-2414279",
 "wgg-2463041",
@@ -2940,6 +2945,9 @@
 ],
 "wgg-14523404": [
 "A"
+],
+"wgg-14528544": [
+"B"
 ]
 },
 "zimmer": {
@@ -4220,6 +4228,20 @@
 "titel": "München I 10 m2 Zimmer I Stadelheimerstraße 23 | W",
 "keys": [
 "A"
+]
+},
+"t:hellesmöblierteszimmerinruhiger2erwginsendling:630": {
+"id": "wgg-14528544",
+"titel": "Helles, möbliertes Zimmer in ruhiger 2er-WG in Sen",
+"keys": [
+"B"
+]
+},
+"s:gottfriedböhmring:12m:2": {
+"id": "wgg-14528544",
+"titel": "Helles, möbliertes Zimmer in ruhiger 2er-WG in Sen",
+"keys": [
+"B"
 ]
 }
 },
