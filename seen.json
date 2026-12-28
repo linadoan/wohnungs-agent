@@ -1957,6 +1957,7 @@
 "wgg-9795186",
 "wgg-9807573",
 "wgg-9808566",
+"wgg-9809046",
 "wgg-9858030",
 "wgg-9870422",
 "wgg-9948238",
@@ -3013,6 +3014,9 @@
 "B"
 ],
 "ka-3608864955": [
+"B"
+],
+"wgg-9809046": [
 "B"
 ]
 },
@@ -4343,6 +4347,20 @@
 "t:wgzimmeruntermietefrauberufstätig:750": {
 "id": "ka-3608864955",
 "titel": "WG -Zimmer Untermiete (Frau/ Berufstätig)",
+"keys": [
+"B"
+]
+},
+"t:helleszimmerin2erberuftätigenwgab01012027:750": {
+"id": "wgg-9809046",
+"titel": "Helles Zimmer in 2er Beruftätigen-WG ab 01.01.2027",
+"keys": [
+"B"
+]
+},
+"s:astallerstr:13m:2": {
+"id": "wgg-9809046",
+"titel": "Helles Zimmer in 2er Beruftätigen-WG ab 01.01.2027",
 "keys": [
 "B"
 ]
