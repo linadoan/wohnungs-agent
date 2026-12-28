@@ -699,6 +699,7 @@
 "wgg-12897517",
 "wgg-12897521",
 "wgg-12897534",
+"wgg-12897544",
 "wgg-12897546",
 "wgg-12897554",
 "wgg-12897558",
@@ -857,6 +858,7 @@
 "wgg-13794078",
 "wgg-13795456",
 "wgg-13799337",
+"wgg-13816035",
 "wgg-13836113",
 "wgg-13837101",
 "wgg-13862691",
@@ -1119,6 +1121,7 @@
 "wgg-14344925",
 "wgg-14344933",
 "wgg-14344935",
+"wgg-14344936",
 "wgg-14345432",
 "wgg-14345637",
 "wgg-14346080",
@@ -1875,6 +1878,7 @@
 "wgg-7341320",
 "wgg-7396445",
 "wgg-7411636",
+"wgg-7541123",
 "wgg-7553826",
 "wgg-7617827",
 "wgg-77801",
@@ -3018,6 +3022,9 @@
 ],
 "wgg-9809046": [
 "B"
+],
+"wgg-7541123": [
+"A"
 ]
 },
 "zimmer": {
@@ -4363,6 +4370,20 @@
 "titel": "Helles Zimmer in 2er Beruftätigen-WG ab 01.01.2027",
 "keys": [
 "B"
+]
+},
+"t:möblierteswgzimmerca12qmnahewerksviertel:460": {
+"id": "wgg-7541123",
+"titel": "Möbliertes WG-Zimmer ca. 12 qm nahe Werksviertel",
+"keys": [
+"A"
+]
+},
+"s:grafingerstr:12m:3": {
+"id": "wgg-7541123",
+"titel": "Möbliertes WG-Zimmer ca. 12 qm nahe Werksviertel",
+"keys": [
+"A"
 ]
 }
 },
