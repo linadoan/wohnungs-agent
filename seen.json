@@ -498,6 +498,10 @@
 "ka-3611851896",
 "ka-3612045902",
 "ka-3612054788",
+"ka-3612252579",
+"ka-3612330048",
+"ka-3612355447",
+"ka-3612358178",
 "wgg-10030106",
 "wgg-10034711",
 "wgg-10043345",
@@ -1494,6 +1498,7 @@
 "wgg-14455325",
 "wgg-14455410",
 "wgg-14455627",
+"wgg-14455963",
 "wgg-14457824",
 "wgg-14457915",
 "wgg-14457923",
@@ -1887,6 +1892,11 @@
 "wgg-14542937",
 "wgg-14545565",
 "wgg-14546422",
+"wgg-14549158",
+"wgg-14549162",
+"wgg-14549215",
+"wgg-14549263",
+"wgg-14549321",
 "wgg-2055268",
 "wgg-2414279",
 "wgg-2463041",
@@ -3125,6 +3135,13 @@
 ],
 "ka-3612045902": [
 "A"
+],
+"ka-3612355447": [
+"B"
+],
+"ka-3612330048": [
+"A",
+"B"
 ]
 },
 "zimmer": {
@@ -4527,6 +4544,21 @@
 "titel": "Möbliertes 14m² Zimmer in DG Wohnung - 2 Personen",
 "keys": [
 "A"
+]
+},
+"t:zimmerfürwochenendheimfahrerinsendling:530": {
+"id": "ka-3612355447",
+"titel": "Zimmer für Wochenendheimfahrer in Sendling",
+"keys": [
+"B"
+]
+},
+"t:möbliertesstudentenapartmentinarabellaparkzurzwischenmiete:850": {
+"id": "ka-3612330048",
+"titel": "Möbliertes Studentenapartment in Arabellapark zur ",
+"keys": [
+"A",
+"B"
 ]
 }
 },
